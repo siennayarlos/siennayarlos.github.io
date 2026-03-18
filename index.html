@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<title>Vtuber 委託網站 - 專業報價版</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC&display=swap" rel="stylesheet">
+<style>
+/* --- 全站樣式 --- */
+body {
+  font-family: 'Noto Sans TC', sans-serif;
+  background: #f5ebe0;
+  margin: 0;
+  padding: 0;
+  padding-bottom: 50px;
+}
+h2 { margin-top:20px; color:#5c4033; border-left: 5px solid #c4906a; padding-left: 10px; }
+.card { background:#fff2e6; border-radius:12px; padding:20px; margin:20px auto; width:90%; max-width:650px; box-shadow:0 5px 15px rgba(0,0,0,0.1); transition:0.3s;}
+.card:hover { box-shadow:0 10px 25px rgba(0,0,0,0.2);}
+
+/* 表單元素 */
+input[type=text], input[type=email], input[type=number], textarea, select { 
+  width:100%; padding:10px; margin:8px 0 15px 0; border-radius:5px; border:1px solid #ccc; box-sizing: border-box;
+}
+input[type=number]:disabled { background: #eee; cursor: not-allowed; }
+
+button { width: 100%; padding:15px; background:#c4906a; color:#fff; border:none; border-radius:8px; cursor:pointer; font-size: 1.1em; font-weight: bold; transition:0.3s;}
+button:hover { background:#a76d50;}
+
+label { display:block; margin-bottom:10px; cursor:pointer; transition: 0.2s; }
+label:hover { color: #a76d50; }
+input[type=checkbox], input[type=radio] { margin-right:8px; transform: scale(1.2); }
+
+/* 價格顯示 */
+.price-container { background: #fff; padding: 15px; border-radius: 8px; text-align: center; border: 2px dashed #c4906a; margin: 20px 0; }
+#price { font-size: 1.8em; font-weight:bold; color:#8b4513; }
+
+/* 作品集滑動 */
+.swiper { display:flex; overflow-x:auto; gap:15px; padding:10px 20px; scrollbar-width: thin; }
+.swiper .item-card { flex:0 0 auto; width:180px; height: 120px; background: #fff; border-radius: 10px; display: flex; align-items: center; justify-content: center; border: 1px solid #ddd; }
+
+/* 進度條 */
+.progress-container { background:#ddd; border-radius:20px; width:100%; height:20px; margin:15px 0;}
+.progress-bar { height:100%; border-radius:20px; background:#c4906a; width:0%; transition:0.5s; position: relative; }
+#progressText { font-weight: bold; color: #5c4033; }
+
+.addon-group { display: flex; align-items: center; gap: 10px; margin-bottom: 5px; }
+.addon-group label { margin-bottom: 0; flex-grow: 1; }
+.addon-group input[type=number] { width: 70px; margin: 0; }
+</style>
+</head>
+<body>
+
+<h1 style="text-align:center; color:#5c4033; margin-top: 30px;">Vtuber 委託報價系統</h1>
+
+<div class="card" style="max-width: 800px;">
+  <h2>作品集展示</h2>
+  <div class="swiper">
+    <div class="item-card">繪圖展示 A</div>
+    <div class="item-card">建模展示 B</div>
+    <div class="item-card">建模展示 C</div>
+    <div class="item-card">一條龍展示 D</div>
+    <div class="item-card">一條龍展示 E</div>
+  </div>
+</div>
+
+<form id="commissionForm" class="card">
+  <h2>1. 基本資料</h2>
+  <label>聯絡 Email</label>
+  <input type="email" id="email" placeholder="example@mail.com" required>
+  <label>您的稱呼</label>
+  <input type="text" id="name" placeholder="請輸入暱稱" required>
+  <label>Discord ID</label>
+  <input type="text" id="discord" placeholder="username#0000" required>
+
+  <h2>2. 委託主類別</h2>
+  <div style="display: flex; gap: 20px; margin-bottom: 15px;">
+    <label><input type="radio" name="category" value="drawing" required>繪圖</label>
+    <label><input type="radio" name="category" value="modeling">建模</label>
+    <label><input type="radio" name="category" value="fullset">一條龍</label>
+  </div>
+
+  <div id="itemsGroup" style="background: #fdfaf7; padding: 15px; border-radius: 8px; margin-bottom: 15px; display: none;">
+    <div id="items"></div>
+  </div>
+
+  <div id="psdSection" style="display:none;">
+    <h2>3. PSD 上傳 (建模專用)</h2>
+    <p style="font-size: 0.85em; color: #666;">最大支援 80MB</p>
+    <input type="file" id="psdFile" accept=".psd">
+  </div>
+
+  <div id="refSection" style="display:none;">
+    <h2>3. 參考圖片 (繪圖/一條龍)</h2>
+    <input type="file" id="refFile" accept="image/*" multiple>
+  </div>
+
+  <h2>4. 加購項目</h2>
+  <div id="addonsList">
+    </div>
+
+  <hr>
+  <label style="color: #d9534f; font-weight: bold; font-size: 1.1em;">
+    <input type="checkbox" id="buyout" value="buyout"> 買斷 (總金額 × 3)
+  </label>
+
+  <h2>5. 其他設定</h2>
+  <label>完成後是否可直接公開</label>
+  <label><input type="radio" name="public" value="yes" checked> 可作為作品集公開</label>
+  <label><input type="radio" name="public" value="no">須等待出道或解鎖再公開(再詳談日期)</label>
+
+  <div class="price-container">
+    <span>估價總額</span>
+    <div id="price">請選擇委託類別</div>
+  </div>
+
+  <h2>6. 評論</h2>
+  <textarea id="review" placeholder="完成委託後才可填寫..." disabled></textarea>
+
+  <button type="submit">送出預約委託</button>
+</form>
+
+<div class="card">
+  <h2>進度查詢</h2>
+  <label>輸入委託編號：</label>
+  <input type="text" id="checkCode" placeholder="請輸入查詢碼...">
+  <div class="progress-container">
+    <div class="progress-bar" id="progressBar"></div>
+  </div>
+  <span id="progressText">等待輸入...</span>
+</div>
+
+<script>
+/**
+ * 1. 配置資料
+ */
+const CONFIG = {
+  base: {
+    drawing: { label: "繪圖", items: { "基礎立繪": 6000, "進階立繪": 10000, "精緻立繪": 12000, "半身立繪": 6000, "Q版立繪": 2000, "純拆件": 2000 } },
+    modeling: { label: "建模", items: { "基礎建模": 6000, "半身建模": 6000, "進階建模": 10000, "精緻建模": 13000, "Q版建模": 2000 } },
+    fullset: { label: "一條龍", items: { "基礎一條龍": 10000, "進階一條龍": 17000, "精緻一條龍": 23000, "Q版一條龍": 3000, "半身一條龍": 8000 } }
+  },
+  addons: {
+    "靜態表情": 500, "動態表情": 1500, "靜態動作": 1000, "動態動作": 3000,
+    "換衣服": 4000, "換髮型": 2000, "幼化": 5000, "特效": 2000,
+    "VB嘴形": 3000, "fineDetail": 2000 
+  }
+};
+
+/**
+ * 2. 初始化加購項目 HTML
+ */
+const addonsList = document.getElementById('addonsList');
+Object.entries(CONFIG.addons).forEach(([name, price]) => {
+  const hasCount = ["表情", "動作", "衣服", "髮型"].some(k => name.includes(k));
+  let html = `
+    <div class="addon-group">
+      <label><input type="checkbox" class="addon-cb" value="${name}" id="${name}"> ${name} (NT$${price.toLocaleString()})</label>
+      ${hasCount ? `<input type="number" id="${name}_count" value="1" min="1" disabled>` : ''}
+    </div>`;
+  addonsList.insertAdjacentHTML('beforeend', html);
+});
+
+/**
+ * 3. 核心計算邏輯
+ */
+function calculatePrice() {
+  let subtotal = 0;
+
+  // A. 基礎價格
+  const selectedSub = document.querySelector("input[name='subItem']:checked");
+  if (selectedSub) {
+    subtotal += parseInt(selectedSub.value, 10) || 0;
+  } else {
+    document.getElementById("price").innerText = "請選擇等級";
+    return;
+  }
+
+  // B. 加購項目
+  document.querySelectorAll(".addon-cb").forEach(cb => {
+    const countInput = document.getElementById(`${cb.value}_count`);
+    if (cb.checked) {
+      if (countInput) countInput.disabled = false;
+      const pricePerUnit = CONFIG.addons[cb.value] || 0;
+      const qty = countInput ? (Math.max(1, parseInt(countInput.value, 10) || 1)) : 1;
+      subtotal += pricePerUnit * qty;
+    } else {
+      if (countInput) {
+        countInput.disabled = true;
+        countInput.value = 1;
+      }
+    }
+  });
+
+  // C. 買斷邏輯 (加購全部加完後才乘三)
+  const isBuyout = document.getElementById("buyout").checked;
+  const finalTotal = isBuyout ? subtotal * 3 : subtotal;
+
+  // D. 更新顯示
+  const priceDisplay = document.getElementById("price");
+  priceDisplay.innerText = `NT$${finalTotal.toLocaleString()}`;
+  priceDisplay.style.color = isBuyout ? "#d9534f" : "#8b4513";
+}
+
+/**
+ * 4. 事件監聽
+ */
+// 類別切換
+document.querySelectorAll("input[name='category']").forEach(radio => {
+  radio.addEventListener("change", (e) => {
+    const cat = e.target.value;
+    const itemsGroup = document.getElementById("itemsGroup");
+    const itemsDiv = document.getElementById("items");
+    
+    itemsGroup.style.display = "block";
+    document.getElementById("psdSection").style.display = (cat === 'modeling') ? 'block' : 'none';
+    document.getElementById("refSection").style.display = (cat === 'drawing' || cat === 'fullset') ? 'block' : 'none';
+
+    // 動態渲染等級
+    let html = `<h3>選擇 ${CONFIG.base[cat].label} 等級</h3>`;
+    Object.entries(CONFIG.base[cat].items).forEach(([name, price], idx) => {
+      html += `<label><input type="radio" name="subItem" value="${price}" ${idx===0?'checked':''}> ${name} (NT$${price.toLocaleString()})</label>`;
+    });
+    itemsDiv.innerHTML = html;
+    
+    calculatePrice();
+  });
+});
+
+// 即時更新報價
+document.getElementById("commissionForm").addEventListener("input", (e) => {
+  if (e.target.type === "number" && e.target.value < 1) e.target.value = 1;
+  calculatePrice();
+});
+
+// 進度查詢
+document.getElementById("checkCode").addEventListener("input", (e) => {
+  const bar = document.getElementById("progressBar");
+  const text = document.getElementById("progressText");
+  if (e.target.value.length > 3) {
+    const progress = 65;
+    bar.style.width = `${progress}%`;
+    text.innerText = `目前進度：${progress}% (繪製中)`;
+  } else {
+    bar.style.width = "0%";
+    text.innerText = "請輸入正確的查詢碼";
+  }
+});
+</script>
+
+</body>
+</html>
